@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTrack Semanal</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-card-hover: rgba(30, 41, 59, 0.9);
+            --bg-input: #1e293b;
+            
+            --accent-green: #10b981;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            
+            --text-title: #f8fafc;
+            --text-body: #94a3b8;
+            --text-muted: #64748b;
+            
+            --border: rgba(255, 255, 255, 0.08);
+            --border-highlight: rgba(255, 255, 255, 0.15);
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            padding: 30px 15px;
+            max-width: 1300px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        header {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px 30px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-title i {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title h1 {
+            color: var(--text-title);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .day-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 30px;
+            scrollbar-width: none;
+        }
+
+        .day-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-body);
+            padding: 12px 22px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--border-highlight);
+            color: var(--text-title);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .day-panel {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .day-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .day-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .day-name-badge {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-title);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .water-card {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(30, 41, 59, 0.7));
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: var(--radius-lg);
+            padding: 22px 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .water-info h3 {
+            color: var(--text-title);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .water-info h3 i {
+            color: var(--accent-cyan);
+        }
+
+        .glasses-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .glass-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            width: 44px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .glass-btn:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            transform: translateY(-3px);
+        }
+
+        .glass-btn.active {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+
+        .meals-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .meal-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .meal-card:hover {
+            border-color: var(--border-highlight);
+        }
+
+        .meal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .meal-time-badge {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--accent-cyan);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        textarea {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-title);
+            padding: 12px;
+            font-size: 0.9rem;
+            height: 85px;
+            resize: none;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+        }
+
+        .status-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .status-section span {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+        }
+
+        .pill-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .pill-btn {
+            flex: 1;
+            padding: 8px 4px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-body);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .pill-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-title);
+        }
+
+        .pill-red.active {
+            background: rgba(244, 63, 94, 0.2);
+            color: #fecdd3;
+            border-color: var(--accent-rose);
+        }
+
+        .pill-amber.active {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fef3c7;
+            border-color: var(--accent-amber);
+        }
+
+        .pill-green.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #a7f3d0;
+            border-color: var(--accent-green);
+        }
+
+        .pill-purple.active {
+            background: rgba(139, 92, 246, 0.2);
+            color: #ddd6fe;
+            border-color: var(--accent-purple);
+        }
+
+        .extra-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .extra-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .extra-card label {
+            color: var(--text-title);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .extra-card input {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-title);
+            padding: 12px 15px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .extra-card input:focus {
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; align-items: flex-start; }
+            .water-card { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<!-- Modal / Pantalla de Login -->
+<div id="authContainer" style="background: var(--bg-main); position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: var(--bg-card); border: 1px solid var(--border); padding: 30px; border-radius: var(--radius-lg); max-width: 400px; width: 100%; text-align: center;">
+        <h2 style="color: var(--text-title); margin-bottom: 10px;"><i class="fa-solid fa-leaf" style="color: var(--accent-cyan);"></i> NutriTrack</h2>
+        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">Inicia sesión o regístrate para acceder</p>
+        
+        <input type="email" id="authEmail" placeholder="Tu correo electrónico" style="width: 100%; padding: 12px; margin-bottom: 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); color: white;">
+        <input type="password" id="authPassword" placeholder="Tu contraseña" style="width: 100%; padding: 12px; margin-bottom: 20px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); color: white;">
+        
+        <div style="display: flex; gap: 10px;">
+            <button onclick="handleLogin()" class="tab-btn active" style="flex: 1; justify-content: center;">Ingresar</button>
+            <button onclick="handleSignUp()" class="tab-btn" style="flex: 1; justify-content: center;">Registrarse</button>
+        </div>
+        <p id="authError" style="color: var(--accent-rose); font-size: 0.85rem; margin-top: 15px;"></p>
+    </div>
+</div>
+    <header>
+        <div class="header-title">
+            <i class="fa-solid fa-leaf"></i>
+            <div>
+                <h1>NutriTrack Semanal</h1>
+                <p>Registro de hábitos, sensaciones y nutrición</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button onclick="exportJSON()" class="tab-btn"><i class="fa-solid fa-download"></i> Exportar</button>
+            <button onclick="document.getElementById('fileInput').click()" class="tab-btn"><i class="fa-solid fa-upload"></i> Importar</button>
+            <input type="file" id="fileInput" style="display:none" onchange="importJSON(event)">
+        </div>
+    </header>
+
+    <div class="day-tabs" id="dayTabs"></div>
+    <div id="panelsContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    // Inicialización del cliente Supabase en el objeto global
+    const SUPABASE_URL = 'https://pufbsmbozjyhevtteqax.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB1ZmJzbWJvemp5aGV2dHRlcWF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc2NjY0MTYsImV4cCI6MjEwMzI0MjQxNn0.zsbVpTHVv_uqW6alsuRugiIBBW2QgoUhuU3GdJUZQjQ'; // Reemplazar por la clave anon pública de tu proyecto
+    const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    const mealsDef = [
+        { id: 'manana', name: 'Desayuno / Colación', icon: 'fa-sun', defaultTime: '08:30' },
+        { id: 'mediodia', name: 'Almuerzo', icon: 'fa-utensils', defaultTime: '13:00' },
+        { id: 'tarde', name: 'Merienda / Colación', icon: 'fa-mug-hot', defaultTime: '17:30' },
+        { id: 'noche', name: 'Cena', icon: 'fa-moon', defaultTime: '21:30' }
+    ];
+
+    let dataStore = {};
+    let activeDayIndex = 0;
+
+    function getWeekDates() {
+        const curr = new Date();
+        const first = curr.getDate() - curr.getDay() + (curr.getDay() === 0 ? -6 : 1);
+        return days.map((_, i) => {
+            const d = new Date(curr.setDate(first + i));
+            return d.toISOString().split('T')[0];
+        });
+    }
+
+    const weekDates = getWeekDates();
+
+    function initDefaultStore() {
+        days.forEach((_, idx) => {
+            dataStore[idx] = {
+                log_id: null,
+                water_glasses: 0,
+                movement: false,
+                meals: mealsDef.map(m => ({ time: m.defaultTime, text: '', hunger: null, result: null })),
+                extras: '',
+                emotion: ''
+            };
+        });
+    }
+
+    // Manejar Registro
+async function handleSignUp() {
+    const email = document.getElementById('authEmail').value;
+    const password = document.getElementById('authPassword').value;
+    const { data, error } = await client.auth.signUp({ email, password });
+    
+    if (error) {
+        document.getElementById('authError').innerText = error.message;
+    } else {
+        alert('Registro exitoso. Revisa tu correo o inicia sesión.');
+    }
+}
+
+// Manejar Inicio de Sesión
+async function handleLogin() {
+    const email = document.getElementById('authEmail').value;
+    const password = document.getElementById('authPassword').value;
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    
+    if (error) {
+        document.getElementById('authError').innerText = error.message;
+    } else {
+        document.getElementById('authContainer').style.display = 'none';
+        loadData();
+    }
+}
+
+// Verificar sesión al cargar la página
+document.addEventListener('DOMContentLoaded', async () => {
+    const { data: { session } } = await client.auth.getSession();
+    if (session) {
+        document.getElementById('authContainer').style.display = 'none';
+        loadData();
+    }
+});
+
+    async function syncDay(dayIdx) {
+        const dayData = dataStore[dayIdx];
+        const dateStr = weekDates[dayIdx];
+
+        try {
+            const { data: logData, error: logErr } = await client
+                .from('daily_logs')
+                .upsert({
+                    log_date: dateStr,
+                    water_glasses: dayData.water_glasses
+                }, { onConflict: 'log_date' })
+                .select()
+                .single();
+
+            if (logErr) throw logErr;
+
+            dayData.log_id = logData.id;
+
+            for (let mIdx = 0; mIdx < mealsDef.length; mIdx++) {
+                const m = mealsDef[mIdx];
+                const mData = dayData.meals[mIdx];
+
+                if (mData.text.trim() !== '') {
+                    const { error: mealErr } = await client
+                        .from('meal_logs')
+                        .upsert({
+                            daily_log_id: logData.id,
+                            meal_type: m.id,
+                            description: mData.text
+                        }, { onConflict: 'daily_log_id, meal_type' });
+
+                    if (mealErr) console.error('Error al guardar meal_log:', mealErr);
+                }
+            }
+        } catch (err) {
+            console.error('Error en syncDay:', err.message);
+        }
+    }
+
+    function renderUI() {
+        const dayTabs = document.getElementById('dayTabs');
+        const panelsContainer = document.getElementById('panelsContainer');
+
+        if (!dayTabs || !panelsContainer) return;
+
+        dayTabs.innerHTML = '';
+        panelsContainer.innerHTML = '';
+
+        days.forEach((day, dayIndex) => {
+            const dayData = dataStore[dayIndex];
+            const isActive = dayIndex === activeDayIndex;
+
+            const tabBtn = document.createElement('button');
+            tabBtn.className = `tab-btn ${isActive ? 'active' : ''}`;
+            tabBtn.innerHTML = `<i class="fa-regular fa-calendar-day"></i> ${day}`;
+            tabBtn.onclick = () => switchDay(dayIndex);
+            dayTabs.appendChild(tabBtn);
+
+            const panel = document.createElement('div');
+            panel.className = `day-panel ${isActive ? 'active' : ''}`;
+            panel.id = `panel-${dayIndex}`;
+
+            let html = `
+                <div class="day-top-bar">
+                    <div class="day-name-badge">${day} (${weekDates[dayIndex]})</div>
+                    <label style="cursor:pointer">
+                        <i class="fa-solid fa-person-running" style="color:var(--accent-green)"></i> ¿Actividad física?
+                        <input type="checkbox" ${dayData.movement ? 'checked' : ''} onchange="updateMovement(${dayIndex}, this.checked)">
+                    </label>
+                </div>
+
+                <div class="water-card">
+                    <div class="water-info">
+                        <h3><i class="fa-solid fa-glass-water"></i> Hidratación (${dayData.water_glasses} vasos)</h3>
+                    </div>
+                    <div class="glasses-grid">
+                        ${[...Array(8)].map((_, gIndex) => `
+                            <button class="glass-btn ${gIndex < dayData.water_glasses ? 'active' : ''}" onclick="toggleGlass(${dayIndex}, ${gIndex})">
+                                <i class="fa-solid fa-glass-water"></i>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="meals-container">
+            `;
+
+            mealsDef.forEach((meal, mealIndex) => {
+                const mData = dayData.meals[mealIndex];
+                html += `
+                    <div class="meal-card">
+                        <div class="meal-header">
+                            <span><i class="fa-solid ${meal.icon}" style="color:var(--accent-cyan)"></i> ${meal.name}</span>
+                            <input type="time" class="meal-time-badge" value="${mData.time}" onchange="updateMealTime(${dayIndex}, ${mealIndex}, this.value)">
+                        </div>
+
+                        <textarea placeholder="¿Qué comiste/tomaste?..." onchange="updateMealText(${dayIndex}, ${mealIndex}, this.value)">${mData.text}</textarea>
+
+                        <div class="status-section">
+                            <span>Hambre previa:</span>
+                            <div class="pill-group">
+                                <button class="pill-btn pill-red ${mData.hunger === 'V' ? 'active' : ''}" onclick="togglePill(${dayIndex}, ${mealIndex}, 'hunger', 'V')">V (Vacío)</button>
+                                <button class="pill-btn pill-amber ${mData.hunger === 'N' ? 'active' : ''}" onclick="togglePill(${dayIndex}, ${mealIndex}, 'hunger', 'N')">N (Normal)</button>
+                                <button class="pill-btn pill-green ${mData.hunger === 'SH' ? 'active' : ''}" onclick="togglePill(${dayIndex}, ${mealIndex}, 'hunger', 'SH')">SH (Sin H.)</button>
+                            </div>
+                        </div>
+
+                        <div class="status-section">
+                            <span>Resultado:</span>
+                            <div class="pill-group">
+                                <button class="pill-btn pill-green ${mData.result === 'S' ? 'active' : ''}" onclick="togglePill(${dayIndex}, ${mealIndex}, 'result', 'S')">S (Satisfecho)</button>
+                                <button class="pill-btn pill-red ${mData.result === 'P' ? 'active' : ''}" onclick="togglePill(${dayIndex}, ${mealIndex}, 'result', 'P')">P (Muy Lleno)</button>
+                                <button class="pill-btn pill-purple ${mData.result === 'Social' ? 'active' : ''}" onclick="togglePill(${dayIndex}, ${mealIndex}, 'result', 'Social')">⚡ (Social)</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+
+                <div class="extra-grid">
+                    <div class="extra-card">
+                        <label><i class="fa-solid fa-cookie-bite" style="color:var(--accent-amber)"></i> Extras fuera de horario</label>
+                        <input type="text" value="${dayData.extras}" placeholder="Ej: Snack, gaseosa..." onchange="updateExtra(${dayIndex}, 'extras', this.value)">
+                    </div>
+                    <div class="extra-card">
+                        <label><i class="fa-solid fa-users" style="color:var(--accent-purple)"></i> Entorno / Estado emocional</label>
+                        <input type="text" value="${dayData.emotion}" placeholder="Ej: Ansiedad, comida social..." onchange="updateExtra(${dayIndex}, 'emotion', this.value)">
+                    </div>
+                </div>
+            `;
+
+            panel.innerHTML = html;
+            panelsContainer.appendChild(panel);
+        });
+    }
+
+    function switchDay(index) {
+        activeDayIndex = index;
+        document.querySelectorAll('.tab-btn').forEach((tab, i) => tab.classList.toggle('active', i === activeDayIndex));
+        document.querySelectorAll('.day-panel').forEach((panel, i) => panel.classList.toggle('active', i === activeDayIndex));
+    }
+
+    function toggleGlass(dayIdx, gIdx) {
+        dataStore[dayIdx].water_glasses = gIdx + 1 === dataStore[dayIdx].water_glasses ? gIdx : gIdx + 1;
+        renderUI();
+        syncDay(dayIdx);
+    }
+
+    function togglePill(dayIdx, mealIdx, field, val) {
+        const currentVal = dataStore[dayIdx].meals[mealIdx][field];
+        dataStore[dayIdx].meals[mealIdx][field] = currentVal === val ? null : val;
+        renderUI();
+        syncDay(dayIdx);
+    }
+
+    function updateMovement(dayIdx, val) {
+        dataStore[dayIdx].movement = val;
+        syncDay(dayIdx);
+    }
+
+    function updateMealTime(dayIdx, mealIdx, val) {
+        dataStore[dayIdx].meals[mealIdx].time = val;
+        syncDay(dayIdx);
+    }
+
+    function updateMealText(dayIdx, mealIdx, val) {
+        dataStore[dayIdx].meals[mealIdx].text = val;
+        syncDay(dayIdx);
+    }
+
+    function updateExtra(dayIdx, field, val) {
+        dataStore[dayIdx][field] = val;
+        syncDay(dayIdx);
+    }
+
+    function exportJSON() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataStore, null, 2));
+        const dlAnchor = document.createElement('a');
+        dlAnchor.setAttribute("href", dataStr);
+        dlAnchor.setAttribute("download", `nutritrack_${weekDates[0]}.json`);
+        dlAnchor.click();
+    }
+
+    function importJSON(event) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                dataStore = JSON.parse(e.target.result);
+                renderUI();
+                days.forEach((_, idx) => syncDay(idx));
+            } catch (err) {
+                alert('El archivo JSON no tiene un formato válido.');
+            }
+        };
+        if (event.target.files[0]) {
+            reader.readAsText(event.target.files[0]);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadData);
+    if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('PWA Service Worker registrado correctamente'))
+    .catch((err) => console.warn('Error al registrar Service Worker:', err));
+}
+</script>
+</body>
+</html>
